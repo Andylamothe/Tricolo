@@ -1,166 +1,118 @@
-# Tricolo — Plateforme IoT de tri intelligent des déchets
+<img src=".github/assets/banniere.svg" width="100%" alt="Tricolo. Montre un déchet à la borne, elle allume la bonne couleur : vert pour le recyclage, orange pour le compost, mauve pour la poubelle, rouge pour le reste.">
 
-![Statut](https://img.shields.io/badge/Statut-Prototype%20acad%C3%A9mique-blue)
-![Architecture](https://img.shields.io/badge/Architecture-IoT%20%2B%20Backend%20%2B%20Frontend-6f42c1)
-![Raspberry%20Pi](https://img.shields.io/badge/IoT-Raspberry%20Pi-C51A4A)
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js&logoColor=white)
-![React](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=black)
-![Licence](https://img.shields.io/badge/Licence-MIT-green)
+Tricolo est une borne de tri des déchets. Un Raspberry Pi photographie l'objet, l'IA le classe, puis une LED et un message audio indiquent où le jeter. Un tableau de bord suit les déchets triés et l'état des bacs.
 
-##  À propos
+C'est un prototype réalisé en équipe dans un cadre scolaire, ouvert aux contributions.
 
-**Tricolo** est un projet IoT de tri des déchets composé de 3 briques :
+[Voir le tableau de bord](https://tricolo-frontend.vercel.app) · [L'installer](#installation) · [Contribuer](#contribuer)
 
-- un **système embarqué** (Raspberry Pi) qui capture et envoie des images de déchets ;
-- un **backend** qui gère l’API, la persistance, la logique métier et l’analyse IA ;
-- un **frontend** qui affiche les données, statistiques et états des bacs.
+## La borne et son tableau de bord
 
-Le dépôt actuel est le **repository parent** qui assemble ces composants via des **Git submodules**.
+<p>
+  <img src=".github/assets/borne.webp" width="36%" alt="La borne Tricolo : une caméra au-dessus d'un plateau blanc où est posé un morceau de carton, avec un haut-parleur à droite">
+  <img src=".github/assets/tableau-de-bord.webp" width="50%" alt="Le tableau de bord : 204 déchets triés, répartis entre recyclable, compost, poubelle et autre">
+</p>
 
----
+## Comment ça marche
 
-##  Sous-modules du projet
+1. Tu poses un déchet et tu appuies sur le bouton.
+2. La borne prend une photo et l'envoie à l'API.
+3. Gemini choisit une seule catégorie.
+4. La LED s'allume et la borne annonce le bac.
+5. Le tableau de bord enregistre le résultat.
 
-| Module | Rôle | Lien |
-|---|---|---|
-| `Tricolo_IoT` | Capture photo, interaction matérielle (bouton, LED, capteur), envoi vers API backend, retour audio/visuel | [Andylamothe/Tricolo_IoT](https://github.com/Andylamothe/Tricolo_IoT) |
-| `Tricolo_Backend` | API Node/TypeScript, auth, stockage MongoDB, endpoints IoT & frontend, analyse d’image via API IA externe (Gemini) | [Andylamothe/Tricolo_Backend](https://github.com/Andylamothe/Tricolo_Backend) |
-| `Tricolo_frontend` | Interface React/Vite (dashboard), affichage des données de tri, statistiques, monitoring des bacs | [Andylamothe/Tricolo_frontend](https://github.com/Andylamothe/Tricolo_frontend) |
-
----
-
-##  Vue d’ensemble fonctionnelle
-
-1. L’utilisateur dépose un déchet et déclenche la borne IoT.
-2. Le module IoT capture une image et l’envoie au backend.
-3. Le backend analyse l’image via une API externe d’IA, puis détermine la catégorie.
-4. Le backend enregistre les données (déchet, date, vérification, statistiques, notifications).
-5. Le frontend consomme les endpoints backend pour afficher l’état système en temps réel et l’historique.
-6. Le module IoT récupère la catégorie, guide l’utilisateur (LED + audio) et valide la destination du déchet.
-
----
-
-##  Composants et versions
-
-Les versions ci-dessous correspondent aux manifestes et à la documentation des sous-modules. Utilisez de préférence les versions LTS recommandées pour l’environnement d’exécution.
-
-| Composant | Version / exigence | Utilisation |
-|---|---|---|
-| Python | 3.x (version non verrouillée ; Python 3.11+ recommandé) | Application embarquée Raspberry Pi |
-| Node.js | 20.19+ ou 22.12+ | Backend et frontend |
-| npm | Version fournie avec Node.js | Installation des dépendances JavaScript |
-| TypeScript | 5.9.x | Backend |
-| JavaScript / JSX | ES2020+ / JSX | Frontend React et scripts backend |
-| React | 19.2.x | Interface web |
-| Vite | 7.2.x | Développement et build frontend |
-| Express | 5.2.x | API backend |
-| MongoDB / Mongoose | Mongoose 8.18.x | Persistance des données |
-| Raspberry Pi OS | Version récente compatible avec Python 3 | Exécution IoT |
-
-### Dépendances matérielles IoT
-
-Le fonctionnement complet de `Tricolo_IoT` nécessite :
-
-- un Raspberry Pi ;
-- une caméra compatible `Picamera2` ;
-- un bouton poussoir ;
-- deux LED RGB et les résistances/câblage adaptés ;
-- un système audio compatible avec `mpg123` ;
-- une connexion réseau vers le backend.
-
-### Services et configuration
-
-Le fonctionnement de bout en bout nécessite également :
-
-- une base de données MongoDB ;
-- un accès à l’API d’analyse d’image configurée dans le backend ;
-- les identifiants et secrets définis dans `Tricolo_Backend/src/config/.env.example` ;
-- une URL de backend accessible par le Raspberry Pi et le frontend.
-
-Les dépendances Python et JavaScript détaillées sont documentées dans les README et manifestes de chaque sous-module. Installez-les depuis les répertoires concernés avec `npm install` pour le backend/frontend et `pip` selon les dépendances IoT nécessaires.
-
----
-
-##  Architecture (haut niveau)
+| LED | Catégorie | Exemples |
+| :-- | :-- | :-- |
+| Verte | Recyclage | Papier, carton, canettes, bouteilles |
+| Orange | Compost | Restes alimentaires, matières organiques |
+| Mauve | Poubelle | Verre cassé, carton sale, emballages de friandises |
+| Rouge | Autre | Piles, électronique, ampoules, objets non identifiés |
 
 ```mermaid
 flowchart LR
-    U[Utilisateur] --> IOT[Raspberry Pi / Tricolo_IoT]
-    IOT -->|Upload image + Auth| API[Tricolo_Backend API]
-    API -->|Analyse image| AI[API IA externe]
+    U[Bouton] --> IOT[Raspberry Pi]
+    IOT -->|Photo| API[API Node.js]
+    API -->|Image| AI[Gemini]
+    AI -->|Catégorie| API
     API --> DB[(MongoDB)]
-    API --> FE[Tricolo_frontend]
-    API -->|Catégorie & état| IOT
-    IOT -->|Feedback| UX[LED + Audio]
+    API -->|Catégorie| IOT
+    IOT --> F[LED et audio]
+    API --> FE[Tableau de bord]
 ```
 
----
+## Les trois modules
 
-##  Démarrage rapide (repo parent)
+Ce dépôt rassemble trois sous-modules Git.
+
+| Module | Rôle | Technologies |
+| :-- | :-- | :-- |
+| [Tricolo_IoT](https://github.com/Andylamothe/Tricolo_IoT) | Bouton, caméra, LED et messages audio | Python, gpiozero, Picamera2 |
+| [Tricolo_Backend](https://github.com/Andylamothe/Tricolo_Backend) | API, authentification, classement par IA et statistiques | TypeScript, Express 5, MongoDB |
+| [Tricolo_frontend](https://github.com/Andylamothe/Tricolo_frontend) | Tableau de bord et administration | React 19, Vite 7 |
+
+## Installation
+
+Il te faut Node.js 20.19+ ou 22.12+, une base MongoDB et une clé d'API Gemini.
 
 ```bash
-git clone https://github.com/Andylamothe/Tricolo.git
+git clone --recurse-submodules https://github.com/Andylamothe/Tricolo.git
 cd Tricolo
-git submodule update --init --recursive
 ```
 
-Ensuite, lancez chaque module selon sa documentation propre :
+### L'API
 
-- `Tricolo_IoT/README.md`
-- `Tricolo_Backend/README.md`
-- `Tricolo_frontend/README.md`
+Crée le fichier `Tricolo_Backend/src/config/env/development.env` avec tes propres valeurs :
 
----
+```ini
+PORT=3000
+DB_URI=
+JWT_SECRET=
+JWT_EXPIRES_IN=
+GEMINI_API_KEY=
+```
 
-##  Contribuer
+Les variables `SENDGRID_API_KEY` et `SENDGRID_SENDER_EMAIL` servent aux courriels de notification. Lance ensuite l'API :
 
-Les contributions sont les bienvenues : correction de bugs, amélioration de la documentation, nouvelles fonctionnalités et retours d’expérience.
+```bash
+cd Tricolo_Backend
+npm install
+npm run dev
+```
 
-1. Consultez [`CONTRIBUTING.md`](./.github/CONTRIBUTING.md).
-2. Ouvrez une issue pour discuter d’un changement important.
-3. Créez une branche dédiée et soumettez une pull request.
+La documentation Swagger s'ouvre sur http://localhost:3000/docs.
 
-Avant de contribuer à un sous-module, vérifiez également ses règles et sa licence propres. Ce dépôt parent référence les trois composants comme des dépôts indépendants ; chaque sous-module doit donc être publié et maintenu sous une licence compatible séparément.
+### Le tableau de bord
 
----
+```bash
+cd Tricolo_frontend
+npm install
+npm run dev
+```
 
-##  Collaborateurs
+Il s'ouvre sur http://localhost. Par défaut, il appelle l'API hébergée sur Render : remplace cette adresse dans `src` pour utiliser la tienne.
 
-Contributeurs identifiés à partir de l’historique Git du projet et des sous-modules :
+### La borne
 
-- **Andy Lamothe** (mainteneur principal)
-- **Samuel Robillard**
-- **Bradley Leneus**
-- **Alexandre Rusenov**
+Il te faut un Raspberry Pi, une caméra compatible Picamera2, un bouton poussoir, deux LED RGB et un haut-parleur.
 
-Contributions automatisées (bots) observées dans l’historique :
+```bash
+sudo apt install mpg123 python3-picamera2
+cd Tricolo_IoT
+python3 main.py
+```
 
-- `copilot-swe-agent[bot]`
-- `vercel[bot]`
+Avant de lancer la borne, adapte les broches, l'adresse de l'API et les identifiants au début de `main.py`. Le [README du module](https://github.com/Andylamothe/Tricolo_IoT#readme) détaille le matériel et les bibliothèques Python.
 
----
+## Contribuer
 
-##  Photos du projet
+Les corrections, les idées et les retours d'expérience sont les bienvenus. Lis le [guide de contribution](.github/CONTRIBUTING.md), puis [ouvre une issue](https://github.com/Andylamothe/Tricolo/issues) avant un changement important. Pour une faille de sécurité, suis la [politique de sécurité](.github/SECURITY.md).
 
-### Frontend (dashboard)
+## Équipe
 
-![Frontend Tricolo](https://github.com/user-attachments/assets/f2002133-0c17-49e9-87b0-bab34cdc7b0c)
+<img src=".github/assets/equipe.webp" width="60%" alt="Les quatre membres de l'équipe autour de la borne, pendant une démonstration">
 
-### Projet (borne / démonstration)
+Andy Lamothe (mainteneur principal), Samuel Robillard, Bradley Leneus et Alexandre Rusenov.
 
-![Photo projet 1](https://github.com/user-attachments/assets/09846814-bca6-4519-8d6e-fc5a3c40a063)
+## Licence
 
-![Photo projet 2](https://github.com/user-attachments/assets/1bdb41a9-eca4-460f-b6cc-40bdbb59e543)
-
-### Équipe
-
-![Photo équipe](https://github.com/user-attachments/assets/4daf48c9-4b53-4f49-95b3-fb19241baecb)
-
----
-
-##  Licence
-
-Le dépôt parent est distribué sous licence **MIT**. Voir [`LICENSE`](./LICENSE).
-
-Les sous-modules sont des dépôts indépendants et peuvent avoir leurs propres conditions de licence. Consultez leur fichier `LICENSE` avant de réutiliser leur contenu.
+Ce dépôt est sous [licence MIT](LICENSE). Chaque sous-module est un dépôt indépendant : vérifie sa licence avant de réutiliser son code.
